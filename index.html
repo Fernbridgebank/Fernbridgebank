@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; letter-spacing: -0.01em; }
+
+        @keyframes bounceSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .animate-bounce-slow {
+            animation: bounceSlow 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-[#FBFBFE] text-[#171725] min-h-screen flex flex-col antialiased pb-20 sm:pb-0">
+
+    <div id="splash-screen" class="fixed inset-0 bg-[#4A2C2A] z-[100] flex flex-col justify-between items-center px-6 py-12 transition-opacity duration-700 ease-in-out pointer-events-none opacity-100">
+        <div></div>
+        <div class="flex flex-col items-center text-center space-y-6">
+           <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-2xl shadow-black/20 animate-bounce-slow">
+                <span class="font-extrabold text-[#4A2C2A] text-5xl tracking-tight" style="font-family: 'Lucida Handwriting', cursive;">F</span>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-white font-extrabold text-2xl sm:text-3xl tracking-tight" style="font-family: 'Lucida Handwriting', cursive;">Fernbridge Bank</h2>
+            </div>
+        </div>
+        
+            <p class="text-stone-300/60 text-xs font-medium uppercase tracking-widest">Banking that moves you forward.</p>
+        
+    </div>
+
+    <div id="loading-overlay" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-[90] hidden flex items-center justify-center transition-all duration-300">
+        <div class="bg-white px-6 py-5 rounded-2xl flex items-center space-x-4 shadow-xl border border-gray-100 max-w-xs mx-4">
+            <div class="w-6 h-6 border-3 border-[#4A2C2A]/20 border-t-[#4A2C2A] rounded-full animate-spin"></div>
+            <span class="text-xs font-bold text-gray-700 tracking-tight">Processing Request...</span>
+        </div>
+    </div>
+
+    <div id="custom-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-80 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-gray-100 text-center transform scale-95 transition-transform duration-300 space-y-5">
+            <div class="w-14 h-14 bg-[#4A2C2A]/10 text-[#4A2C2A] rounded-full flex items-center justify-center mx-auto">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-extrabold text-gray-900 tracking-tight">Market Execution</h3>
+                <p id="modal-message" class="text-xs text-gray-500 leading-relaxed px-2">Service under secure configuration.</p>
+            </div>
+            <button onclick="closeModal()" class="w-full bg-[#4A2C2A] text-white text-xs font-bold py-3 rounded-xl hover:bg-opacity-95 transition tracking-wide cursor-pointer">Acknowledge</button>
+        </div>
+    </div>
+
+<!-- Navigation Bar hidden by default via inline style -->
+<nav id="main-nav" style="display: none;" class="bg-white border-r border-gray-100 p-5 sm:fixed sm:inset-y-0 sm:left-0 md:flex sm:flex-col sm:w-54 sm:justify-between z-50 transition-all">
+    <div class="w-full sm:h-screen border-gray-100 p-4 flex flex-row sm:flex-col justify-between">
+        <div class="flex items-center sm:flex-col sm:items-stretch space-x-4 sm:space-x-0 sm:space-y-8">
+            <div class="flex items-center space-x-2.5 cursor-pointer px-2" onclick="handleAction('dashboard')">
+                <div class="w-8 h-8 rounded-2xl mx-auto shadow-xl shadow-[#4A2C2A]/20 object-cover bg-[#4A2C2A] flex items-center justify-center font-bold text-white text-2.5xl" style="font-family: 'Lucida Handwriting', cursive;">
+                    F
+                </div>
+                <span class="font-bold text-base tracking-tight text-[#4A2C2A]" style="font-family: 'Lucida Handwriting', cursive;">Fernbridge Bank</span>
+            </div>
+
+            <div class="hidden sm:flex flex-col space-y-3 text-sm font-medium text-gray-500">
+                <button id="nav-link-dashboard" onclick="handleAction('dashboard')" class="flex-shrink-0 text-[#4A2C2A] font-semibold text-center p-2 rounded-lg bg-[#4A2C2A]/5 cursor-pointer">Home</button>
+                <button id="nav-link-cards" onclick="handleAction('cards')" class="flex-shrink-0 hover:text-gray-900 hover:bg-gray-50 text-center p-2 rounded-lg transition cursor-pointer">Card</button>
+                <button id="nav-link-history" onclick="handleAction('history')" class="flex-shrink-0 hover:text-gray-900 hover:bg-gray-50 text-center p-2 rounded-lg transition cursor-pointer">History</button>
+                         
+                <button id="nav-link-analytics" onclick="handleAction('analytics')" class="flex-shrink-0 hover:text-gray-900 hover:bg-gray-50 text-center p-2 rounded-lg transition cursor-pointer">Analytics</button>
+            <button id="nav-link-support" onclick="if(typeof Tawk_API !== 'undefined' && Tawk_API.maximize){ Tawk_API.maximize(); } else { showServiceModal('Support chat is connecting, please try again in 10 seconds.'); }" class="flex-shrink-0 hover:text-gray-900 hover:bg-gray-50 text-center p-2 rounded-lg transition cursor-pointer">
+    Support
+</button>
+
+            </div>
+        </div>
+
+        <div onclick="handleAction('profile')" class="flex items-center bg-gray-50 rounded-full sm:rounded-xl p-2 sm:p-3 space-x-2 border border-gray-100 cursor-pointer hover:bg-gray-100/70 transition sm:mt-auto">
+            <div class="w-8 h-8 bg-[#4A2C2A] rounded-2xl flex items-center justify-center text-white font-bold text-xl">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+</nav>
+
+   <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 md:ml-55">
+        <!-- LOGIN PAGE -->
+        <div id="page-login" class="page-view flex flex-col justify-center min-h-[70vh] space-y-8">
+            <div class="text-center space-y-2">
+                <div class="w-18 h-18 rounded-full mx-auto shadow-[#4A2C2A]/25 object-cover bg-[#4A2C2A] flex items-center justify-center font-bold text-white text-5xl" style="font-family: 'Lucida Handwriting', cursive;">
+                    F
+                </div>
+                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight mt-4">Welcome Back</h1>
+                <p class="text-xs text-gray-500 font-medium">Login your Fernbridge Bank Account</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm space-y-5">
+    
+    <!-- Error message container (hidden by default) -->
+    <div id="login-error-msg" class="hidden text-xs font-medium text-red-500 bg-red-50 border border-red-100 rounded-xl p-3 text-center"></div>
+
+    <div>
+        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Email Address</label>
+        <input id="account-id" type="text" required placeholder="Email" class="w-full text-sm bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 focus:outline-none focus:border-stone-200">
+    </div>
+    <div>
+        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Passcode</label>
+        <input id="secure-pass" type="password" required placeholder="••••••••" class="w-full text-sm bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 focus:outline-none focus:border-stone-200">
+    </div>
+    <button type="submit" class="w-full bg-[#4A2C2A] text-white text-sm font-bold py-3.5 rounded-2xl shadow-md hover:bg-opacity-95 transition cursor-pointer">LOGIN</button>
+</form>
+
+        </div>
+
+        <div id="page-dashboard" class="page-view hidden space-y-6">
+            <div class="bg-[#4A2C2A] rounded-3xl p-6 text-white shadow-xl shadow-[#4A2C2A]/10 relative overflow-hidden">
+                <div class="mt-4">
+                    <h1 id="dashboard-spendable-balance" class="text-3xl font-extrabold tracking-tight">€0.00</h1>
+                    <span class="text-xs font-medium text-stone-200/80 tracking-wide">Current Balance</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mt-6 pt-5 border-t border-white/10">
+                    <button onclick="handleAction('send-money')" class="bg-white text-[#4A2C2A] font-semibold text-sm py-3 rounded-2xl transition hover:bg-stone-50 flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+                        Send Money
+                    </button>
+                    <button onclick="handleAction('add-money')" class="bg-white/10 text-white font-semibold text-sm py-3 rounded-2xl transition hover:bg-white/15 flex items-center justify-center gap-2 border border-white/5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                        Add Money
+                    </button>
+                </div>
+            </div>
+
+         <div class="bg-white border border-gray-100 rounded-3xl p-5 shadow-sm md:hidden">
+    <div class="grid grid-cols-4 gap-y-5 gap-x-2 text-center">
+        <div class="flex flex-col items-center justify-center cursor-pointer group" onclick="handleAction('analytics')">
+            <div class="w-12 h-12 bg-[#4A2C2A]/10 text-[#4A2C2A] rounded-full flex items-center justify-center transition group-hover:bg-[#4A2C2A]/15">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+            </div>
+            <span class="text-xs font-medium text-gray-600 mt-2 tracking-tight">Analytics</span>
+        </div>
+
+        <div class="flex flex-col items-center justify-center cursor-pointer group" onclick="handleAction('history')">
+            <div class="w-12 h-12 bg-[#4A2C2A]/10 text-[#4A2C2A] rounded-full flex items-center justify-center transition group-hover:bg-[#4A2C2A]/15">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <span class="text-xs font-medium text-gray-600 mt-2 tracking-tight">History</span>
+        </div>
+
+        <div class="flex flex-col items-center justify-center cursor-pointer group" onclick="handleAction('cards')">
+            <div class="w-12 h-12 bg-[#4A2C2A]/10 text-[#4A2C2A] rounded-full flex items-center justify-center transition group-hover:bg-[#4A2C2A]/15">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+            </div>
+            <span class="text-xs font-medium text-gray-600 mt-2 tracking-tight">Card</span>
+        </div>
+
+        <div class="flex flex-col items-center justify-center cursor-pointer group" onclick="if(typeof Tawk_API !== 'undefined' && Tawk_API.maximize){ Tawk_API.maximize(); } else { showServiceModal('Support chat is connecting, please try again in 10 seconds.'); }">
+            <div class="w-12 h-12 bg-[#4A2C2A]/10 text-[#4A2C2A] rounded-full flex items-center justify-center transition group-hover:bg-[#4A2C2A]/15">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+            </div>
+            <span class="text-xs font-medium text-gray-600 mt-2 tracking-tight">Support</span>
+        </div>
+    </div>
+</div>
+
+            <div class="space-y-3">
+                <div class="flex justify-between items-center px-1">
+                    <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Recent Activity</h2>
+                    <button onclick="handleAction('history')" class="text-xs font-semibold text-[#4A2C2A] hover:underline">See Full History</button>
+                </div>
+                <div id="recent-activity-container" class="bg-white border border-gray-100 rounded-2xl divide-y divide-gray-50 overflow-hidden"></div>
+            </div>
+        </div>
+
+        <div id="page-cards" class="page-view hidden space-y-6">
+            <button onclick="handleAction('dashboard')" class="text-xs font-semibold text-[#4A2C2A] bg-stone-50 px-3 py-1.5 rounded-lg mb-2 cursor-pointer">← Back</button>
+            <div>
+                <h1 class="text-xl font-bold text-gray-900 tracking-tight">Currency Cards</h1>
+                <p class="text-xs text-gray-400 mt-0.5">Active balance, with its own virtual card.</p>
+            </div>
+            <div id="hub-Card-cards" class="flex flex-col gap-3 w-full"></div>
+        </div>
+
+        <div id="page-currency-pln" class="page-view hidden"></div>
+
+        <div id="page-send-money" class="page-view hidden space-y-6">
+            <div>
+                <button onclick="handleAction('dashboard')" class="text-xs font-semibold text-[#4A2C2A] bg-stone-50 px-3 py-1.5 rounded-lg mb-2 cursor-pointer">← Back</button>
+                <h1 class="text-xl font-bold text-gray-900">Transfer Capital</h1>
+            </div>
+            <form class="bg-white border border-gray-100 rounded-3xl p-5 space-y-4" onsubmit="event.preventDefault(); triggerTransferSimulation();">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">From Card</label>
+                    <select id="input-transfer-currency" class="w-full text-sm bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 focus:outline-none focus:border-stone-200">
+                        <option value="PLN">PLN — Polish Złoty</option>
+                    </select>
+                    <p id="transfer-available-balance" class="text-[11px] text-gray-400 mt-1.5"></p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Destination Account</label>
+                    <input id="input-transfer-account" type="text" maxlength="34" required placeholder="Enter IBAN or Standard Account Number" class="w-full text-sm bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 focus:outline-none focus:border-stone-200">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Select Target Institution</label>
+                    <div class="relative">
+                        <input type="text" id="bank-search-input" placeholder="Search bank (e.g. Chase, Barclays, HSBC)..." autocomplete="off"
+                               oninput="filterBankList(this.value)" onfocus="openBankDropdown()"
+                               class="w-full text-sm bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 focus:outline-none focus:border-stone-200">
+                        <div id="bank-dropdown-results" class="absolute left-0 right-0 mt-1 bg-white border border-stone-200 rounded-xl max-h-56 overflow-y-auto hidden z-50 shadow-xl divide-y divide-stone-50"></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Amount</label>
+                    <input id="input-transfer-amount" type="number" required min="1" placeholder="0.00" class="w-full text-sm font-bold bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 focus:outline-none focus:border-stone-200">
+                </div>
+                <button type="submit" class="w-full bg-[#4A2C2A] text-white text-sm font-bold py-3.5 rounded-2xl shadow-md hover:bg-opacity-95 transition cursor-pointer">Authorize Payment ledger</button>
+            </form>
+        </div>
+
+        <div id="page-add-money" class="page-view hidden space-y-6">
+            <div>
+                <button onclick="handleAction('dashboard')" class="text-xs font-semibold text-[#4A2C2A] bg-stone-50 px-3 py-1.5 rounded-lg mb-2 cursor-pointer">← Back</button>
+                <h1 class="text-xl font-bold text-gray-900">Fund Your Account</h1>
+            </div>
+           <div class="bg-white border border-gray-100 shadow-sm rounded-3xl p-6 space-y-4">
+    
+    <!-- Title Header -->
+    <div class="flex items-center justify-between pb-2 border-b border-gray-50">
+        <h3 class="text-sm font-bold text-gray-800 tracking-wide">PLN Transfer Route</h3>
+        <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase tracking-wider">Active</span>
+    </div>
+
+    <!-- Dynamic Route Box (Displaying Account Details) -->
+    <div id="addmoney-route-box" class="p-4 bg-gray-50 border border-gray-100 rounded-2xl space-y-3">
+        <div>
+            <p class="text-xs font-semibold text-gray-800">Fernbridge bank </p>
+            <p class="text-xs font-mono text-gray-500 mt-0.5">Account: PL61 1090 1014 0000 0712 1981 2874</p>
+        </div>
+        
+        <!-- Copy Button Action -->
+        <div class="flex justify-end">
+            <button onclick="navigator.clipboard.writeText('PL61109010140000071219812874')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A2C2A] bg-white border border-gray-200 hover:bg-gray-50 px-3 py-1.5 rounded-xl shadow-xs transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                Copy
+            </button>
+        </div>
+    </div>
+
+    <!-- Informational Footer -->
+</div>
+
+        </div>
+
+        <div id="page-profile" class="page-view hidden space-y-6">
+            <div class="flex items-center space-x-4 border-b border-gray-100 pb-5">
+                <div class="w-14 h-14 bg-[#4A2C2A] rounded-2xl flex items-center justify-center text-white font-bold text-xl">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-gray-900">Riki Karamatsu</h1>
+                </div>
+            </div>
+            <div class="bg-white border border-gray-100 rounded-2xl divide-y divide-gray-50 overflow-hidden">
+                <div class="p-4 flex justify-between text-sm">
+                    <span class="text-gray-400">Default Account (PLN):</span>
+                    <span class="text-gray-550 font-medium">PL61 1090 1014 0000 0712 1981 2874</span>
+                </div>
+                <div class="p-4 flex justify-between text-sm">
+                    <span class="text-gray-400">Account Status:</span>
+                    <span class="text-xs text-gray-550 font-medium">Tier 3</span>
+                </div>
+                 <div class="p-4 flex justify-between text-sm">
+                    <span class="text-gray-400">Occupation:</span>
+                    <span class="text-xs text-gray-550 font-medium">Realtor</span>
+                </div>
+                <div class="p-4 flex justify-between text-sm">
+                    <span class="text-gray-400">Phone Number</span>
+                    <span class="text-xs text-gray-550 font-medium">+48 603 941 095</span>
+                </div>
+                <div class="p-4 flex justify-between text-sm">
+                    <span class="text-gray-400">Email:</span>
+                    <span class="text-xs text-gray-550 font-medium">heyjonriki@gmail.com</span>
+                </div>
+                 <div class="p-4 flex justify-between text-sm">
+                   <span class="text-gray-400">Date of birth</span>
+                    <span class="text-xs text-gray-550 font-medium">12th march 1975</span>
+                </div>
+                 <div class="p-4 flex justify-between text-sm">
+                    <span class="text-gray-400">Address:</span>
+                    <span class="text-xs text-gray-550 font-medium">Nowy Służewiec 21, Warszawa</span>
+                </div>
+                <div class="p-4 flex justify-between text-sm">
+                    <span class="text-gray-400">Currency</span>
+                    <span class="text-xs text-gray-550 font-medium">PLN</span>
+                </div>
+            </div>
+            <button onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 bg-red-50 text-red-600 text-xs font-bold py-3.5 rounded-2xl hover:bg-red-100 transition cursor-pointer border border-red-100/50 mt-4">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                </svg>
+                Log Out of Account
+            </button>
+        </div>
+
+      <div id="page-analytics" class="page-view hidden space-y-6 bg-white p-4 sm:p-8 rounded-3xl shadow-xs">
+            <div class="flex items-center justify-between">
+                <button onclick="handleAction('dashboard')" class="text-xs font-semibold text-[#4A2C2A] bg-[#4A2C2A]/5 hover:bg-[#4A2C2A]/10 px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center space-x-1">
+                    <span>← Back</span>
+                </button>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#4A2C2A] bg-[#4A2C2A]/5 px-3 py-1.5 rounded-xl border border-[#4A2C2A]/10">Financial Insights</span>
+            </div>
+
+            <div>
+                <h1 class="text-2xl font-black text-[#4A2C2A] tracking-tight">Transaction Flow & Analytics</h1>
+                <p class="text-xs text-gray-500 mt-1">Deep-dive breakdown of your recent ledger history, cash flow velocity, and Card distribution.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-stone-50 border border-stone-200/80 p-5 rounded-2xl transition hover:border-[#4A2C2A]/30 shadow-2xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Net Balance Flow</span>
+                    <p id="analytics-net-flow" class="text-xl font-black text-[#4A2C2A] mt-2">—</p>
+                    <span class="inline-block mt-2 text-[10px] text-[#4A2C2A] bg-[#4A2C2A]/10 px-2 py-0.5 rounded-md font-semibold">Live Ledger Sync</span>
+                </div>
+                <div class="bg-stone-50 border border-stone-200/80 p-5 rounded-2xl transition hover:border-[#4A2C2A]/30 shadow-2xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Inflow</span>
+                    <p id="analytics-total-in" class="text-xl font-black text-emerald-600 mt-2">—</p>
+                    <span class="inline-block mt-2 text-[10px] text-gray-500 bg-gray-200/50 px-2 py-0.5 rounded-md font-semibold">All-time credits</span>
+                </div>
+                <div class="bg-stone-50 border border-stone-200/80 p-5 rounded-2xl transition hover:border-[#4A2C2A]/30 shadow-2xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Outflow</span>
+                    <p id="analytics-total-out" class="text-xl font-black text-rose-600 mt-2">—</p>
+                    <span class="inline-block mt-2 text-[10px] text-gray-500 bg-gray-200/50 px-2 py-0.5 rounded-md font-semibold">All-time debits</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-stone-50 border border-stone-200/80 p-5 rounded-2xl flex flex-col justify-between shadow-2xs">
+        <div class="flex justify-between items-center mb-4">
+            <div>
+                <h3 class="text-sm font-bold text-[#4A2C2A]">Transaction Activity Wave</h3>
+                <p class="text-[11px] text-gray-400">Sequential volume flow mapped from recent ledger entries</p>
+            </div>
+            <span class="text-[10px] font-bold text-[#4A2C2A] bg-white border border-stone-200 px-2.5 py-1 rounded-lg shadow-2xs">Credits & Debits</span>
+        </div>
+        
+        <!-- Trend Line SVG Container -->
+        <div id="analytics-chart-container" class="w-full h-48 relative flex items-center justify-center pt-2 pb-2 border-b border-stone-200 overflow-hidden">
+            <svg id="trend-line-svg" class="w-full h-full overflow-visible" viewBox="0 0 500 150" preserveAspectRatio="none">
+                <!-- Gradient for area under the line -->
+                <defs>
+                    <linearGradient id="lineGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#4A2C2A" stop-opacity="0.2"/>
+                        <stop offset="100%" stop-color="#4A2C2A" stop-opacity="0.0"/>
+                    </linearGradient>
+                </defs>
+                <!-- Area Fill -->
+                <path id="trend-area" d="" fill="url(#lineGradient)"/>
+                <!-- Trend Line -->
+                <path id="trend-path" d="" fill="none" stroke="#4A2C2A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        
+        <div class="flex justify-between items-center mt-3 text-[10px] text-gray-400 font-medium">
+            <span>← Older Transactions</span>
+            <span>Recent History →</span>
+        </div>
+    </div>
+</div>
+
+
+            <div class="space-y-3">
+                <h3 class="text-sm font-bold text-[#4A2C2A] px-1">Currency Performance Breakdown</h3>
+                <div id="analytics-Card-breakdown" class="grid grid-cols-1  gap-3"></div>
+            </div>
+        </div>
+
+        <div id="page-history" class="page-view hidden space-y-4">
+            <button onclick="handleAction('dashboard')" class="text-xs font-semibold text-[#4A2C2A] bg-stone-50 px-3 py-1.5 rounded-lg mb-2 cursor-pointer">← Back</button>
+            <div>
+                <h1 class="text-xl font-bold text-gray-900">Full Account History</h1>
+                <div id="full-history-log" class="bg-white border border-gray-100 rounded-2xl divide-y divide-gray-50 overflow-hidden shadow-xs mt-3"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="receipt-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl relative space-y-5 animate-in fade-in zoom-in-95 duration-200">
+            <button onclick="closeTransactionReceipt()" class="absolute top-4 right-4 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-500 font-bold transition cursor-pointer">✕</button>
+
+            <div class="text-center pt-2">
+                <div class="w-14 h-14 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/30">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <h3 class="text-base font-bold text-gray-900 mt-3">Transfer Succeeded</h3>
+                <h2 id="receipt-amount" class="text-2xl font-black text-amber-600 mt-1">—</h2>
+            </div>
+
+            <div class="bg-stone-50 border border-stone-100 rounded-2xl p-4 space-y-3 text-xs">
+                <p class="font-bold text-gray-400 uppercase tracking-wider text-[10px]">Transfer information</p>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">Transaction Name</span>
+                    <span id="receipt-name" class="font-bold text-gray-800 text-right truncate max-w-[180px]">—</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">Reference ID</span>
+                    <span class="font-mono text-gray-700">WO2 **** **** 571</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">Currency</span>
+                    <span id="receipt-currency" class="font-bold text-gray-700">—</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500">Message</span>
+                    <span class="text-gray-700 font-medium">none</span>
+                </div>
+                <div class="flex justify-between items-center border-t border-dashed border-stone-200 pt-3">
+                    <span class="text-gray-500">Transaction Time</span>
+                    <span id="receipt-time" class="font-medium text-gray-800">—</span>
+                </div>
+            </div>
+
+            <div class="text-[10px] text-gray-400 text-center space-y-1">
+                <p class="font-semibold text-gray-500">There is a certain time limit for transfer.</p>
+                <p>Please wait patiently. Generally, it is recorded within 2 hours.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function renderAnalyticsPage() {
+    let totalIn = 0;
+    let totalOut = 0;
+    let allEntries = [];
+
+    const breakdownContainer = document.getElementById('analytics-Card-breakdown');
+    const chartContainer = document.getElementById('analytics-chart-container');
+    const CardBarsContainer = document.getElementById('analytics-Card-bars');
+
+    if (breakdownContainer) breakdownContainer.innerHTML = '';
+    if (CardBarsContainer) CardBarsContainer.innerHTML = '';
+
+    let currencyTotals = {};
+
+    CODES.forEach(code => {
+        const currencyData = state.currencies[code];
+        if (!currencyData || !currencyData.history) return;
+
+        const history = currencyData.history;
+        let codeIn = 0;
+        let codeOut = 0;
+
+        history.forEach(item => {
+            let multiplier = 1;
+            const plnVal = item.amount * multiplier;
+            if (item.type === 'credit') {
+                codeIn += plnVal;
+                totalIn += plnVal;
+            } else {
+                codeOut += plnVal;
+                totalOut += plnVal;
+            }
+
+            allEntries.push({
+                code: code,
+                type: item.type,
+                // Debits are mapped as negative for trend line polarity
+                val: item.type === 'credit' ? plnVal : -plnVal,
+                absoluteVal: plnVal,
+                rawText: item.text || item.type
+            });
+        });
+
+        currencyTotals[code] = { in: codeIn, out: codeOut, totalVolume: codeIn + codeOut, count: history.length };
+
+        if (breakdownContainer) {
+            breakdownContainer.innerHTML += `
+                <div class="bg-stone-50 border border-stone-200/80 rounded-2xl p-4 flex items-center justify-between shadow-2xs transition hover:border-[#4A2C2A]/30">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#4A2C2A]/10 text-[#4A2C2A] flex items-center justify-center font-bold text-xs">${code}</div>
+                        <div>
+                            <h4 class="text-xs font-bold text-gray-800">${code} Card</h4>
+                            <p class="text-[10px] text-gray-400">${history.length} entries recorded</p>
+                        </div>
+                    </div>
+                    <div class="text-right text-xs">
+                        <p class="font-bold text-emerald-600">+${formatCurrency(codeIn, 'PLN')}</p>
+                        <p class="font-medium text-rose-500 mt-0.5">-${formatCurrency(codeOut, 'PLN')}</p>
+                    </div>
+                </div>
+            `;
+        }
+    });
+
+    const netFlow = totalIn - totalOut;
+    const netFlowEl = document.getElementById('analytics-net-flow');
+    const totalInEl = document.getElementById('analytics-total-in');
+    const totalOutEl = document.getElementById('analytics-total-out');
+
+    if (netFlowEl) {
+        netFlowEl.innerText = `${netFlow >= 0 ? '+' : ''}${formatCurrency(netFlow, 'PLN')}`;
+        netFlowEl.className = `text-xl font-black mt-2 ${netFlow >= 0 ? 'text-[#4A2C2A]' : 'text-rose-600'}`;
+    }
+    if (totalInEl) totalInEl.innerText = formatCurrency(totalIn, 'PLN');
+    if (totalOutEl) totalOutEl.innerText = formatCurrency(totalOut, 'PLN');
+
+    // --- Trend Line Chart Logic ---
+    if (chartContainer) {
+        if (allEntries.length === 0) {
+            chartContainer.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-gray-400 font-medium">No transaction history recorded yet</div>`;
+        } else {
+            const recentSlice = allEntries.slice(-15);
+            
+            // Build/Ensure SVG structure exists inside the chart container
+            chartContainer.innerHTML = `
+                <svg id="trend-line-svg" class="w-full h-full overflow-visible" viewBox="0 0 500 150" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="lineGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#4A2C2A" stop-opacity="0.25"/>
+                            <stop offset="100%" stop-color="#4A2C2A" stop-opacity="0.0"/>
+                        </linearGradient>
+                    </defs>
+                    <path id="trend-area" d="" fill="url(#lineGradient)"/>
+                    <path id="trend-path" d="" fill="none" stroke="#4A2C2A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div id="trend-nodes-container" class="absolute inset-0 pointer-events-none"></div>
+            `;
+
+            const path = document.getElementById('trend-path');
+            const area = document.getElementById('trend-area');
+            const nodesContainer = document.getElementById('trend-nodes-container');
+
+            const width = 500;
+            const height = 150;
+            const padding = 20;
+
+            const values = recentSlice.map(e => e.val);
+            const maxVal = Math.max(...values, 10);
+            const minVal = Math.min(...values, -10);
+            const range = maxVal - minVal || 1;
+
+            const points = recentSlice.map((entry, index) => {
+                const x = padding + (index / (recentSlice.length - 1 || 1)) * (width - (padding * 2));
+                const y = height - padding - ((entry.val - minVal) / range) * (height - (padding * 2));
+                return { x, y, entry };
+            });
+
+            let lineString = `M ${points[0].x} ${points[0].y}`;
+            points.forEach((pt, i) => {
+                if (i > 0) lineString += ` L ${pt.x} ${pt.y}`;
+            });
+
+            const areaString = `${lineString} L ${points[points.length - 1].x} ${height} L ${points[0].x} ${height} Z`;
+
+            path.setAttribute('d', lineString);
+            area.setAttribute('d', areaString);
+
+            // Render interactive coordinate points/nodes with credit/debit distinction
+            points.forEach(pt => {
+                const isCredit = pt.entry.type === 'credit';
+                const dotColor = isCredit ? 'bg-[#4A2C2A] border-white' : 'bg-rose-500 border-white';
+                
+                // Convert SVG viewBox coordinates to container percentages for HTML tooltips/nodes overlay
+                const leftPercent = (pt.x / width) * 100;
+                const topPercent = (pt.y / height) * 100;
+
+                nodesContainer.innerHTML += `
+                    <div class="absolute group cursor-pointer pointer-events-auto" style="left: ${leftPercent}%; top: ${topPercent}%; transform: translate(-50%, -50%);">
+                        <div class="w-3 h-3 rounded-full border-2 ${dotColor} shadow-sm transition-transform group-hover:scale-125"></div>
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex flex-col items-center bg-[#171725] text-white text-[9px] rounded-lg py-1 px-2 shadow-xl whitespace-nowrap z-30 pointer-events-none">
+                            <span class="font-bold">${pt.entry.code}: ${isCredit ? '+' : '-'}${formatCurrency(pt.entry.absoluteVal, 'PLN')}</span>
+                            <span class="text-stone-400 capitalize">${pt.entry.rawText}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    }
+
+    // --- Card Breakdown Bars ---
+    if (CardBarsContainer) {
+        const totalOverallVolume = Object.values(currencyTotals).reduce((acc, curr) => acc + curr.totalVolume, 0) || 1;
+
+        CODES.forEach(code => {
+            const data = currencyTotals[code] || { totalVolume: 0 };
+            const percentage = Math.round((data.totalVolume / totalOverallVolume) * 100);
+
+            CardBarsContainer.innerHTML += `
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-bold text-gray-700">
+                        <span>${code} Card</span>
+                        <span class="text-[#4A2C2A]">${percentage}%</span>
+                    </div>
+                    <div class="w-full bg-stone-200/70 h-2 rounded-full overflow-hidden">
+                        <div class="bg-[#4A2C2A] h-full rounded-full transition-all duration-500" style="width: ${percentage}%;"></div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+}
+
+
+      function logoutUser() {
+        const mainNav = document.getElementById('main-nav');
+        if (mainNav) {
+            mainNav.style.display = 'none';
+        }
+
+        document.querySelectorAll('.page-view').forEach(page => page.classList.add('hidden'));
+
+        const loginPage = document.getElementById('page-login');
+        if (loginPage) {
+            loginPage.classList.remove('hidden');
+        }
+
+        const accountInput = document.getElementById('account-id');
+        const passInput = document.getElementById('secure-pass');
+        if (accountInput) accountInput.value = '';
+        if (passInput) passInput.value = '';
+
+        if (typeof showServiceModal === 'function') {
+            showServiceModal('Successfully logged out of the session.');
+        }
+
+        window.scrollTo(0, 0);
+    }
+
+        const TARGET_INSTITUTIONS = [
+            "JPMorgan Chase Bank", "Bank of America", "Wells Fargo Bank", "Citibank", 
+            "U.S. Bank", "PNC Bank", "Truist Bank", "Capital One", "TD Bank", 
+            "Citizens Bank", "Fifth Third Bank", "KeyBank", "Huntington National Bank", 
+            "Regions Bank", "M&T Bank", "The Bank of New York Mellon", "State Street Bank", 
+            "Goldman Sachs Bank USA", "Morgan Stanley Bank", "HSBC Bank USA", "Ally Bank", 
+            "Discover Bank", "American Express National Bank", "Marcus by Goldman Sachs", 
+            "Chime", "SoFi Bank", "Capital One 360", "Axos Bank", "TIAA Bank", "Varo Bank", 
+            "Current", "Green Dot Bank", "The Bancorp Bank", "Comerica Bank", "Zions Bank", 
+            "First Horizon Bank", "Webster Bank", "BOKF", "Synovus Bank", "First National Bank of Omaha", 
+            "Pinnacle Bank", "Cullen/Frost Bankers", "Associated Bank", "Old National Bank", 
+            "Wintrust Bank", "Hancock Whitney", "Fulton Bank", "Commerce Bank", "East West Bank", 
+            "Bank of Hawaii", "First Hawaiian Bank", "Umpqua Bank", "Banner Bank", "Columbia Bank", 
+            "Pacific Premier Bank", "Western Alliance Bank", "Customers Bank", "Valley National Bank", 
+            "BancorpSouth Bank", "Simmons Bank", "Arvest Bank", "Texas Capital Bank", "Bank OZK", 
+            "Cadence Bank", "Pinnacle Financial Partners", "SouthState Bank", "First Interstate Bank", 
+            "Glacier Bank", "UMB Bank", "Central Bank", "Sandy Spring Bank", "Peapack-Gladstone Bank", 
+            "Trustmark National Bank", "Abilene National Bank", "Access Bank", "Adirondack Trust Company", 
+            "AgChoice Farm Credit", "Alerus Financial", "Amarillo National Bank", "American Bank", 
+            "American National Bank", "Ameris Bank", "Anchor Bank", "Apex Bank", "Arbor Bank", 
+            "Armed Forces Bank", "Atlantic Capital Bank", "Atlantic Union Bank", "Austin Bank", 
+            "Availa Bank", "Banco Popular", "Bank of Albuquerque", "Bank of Bartlett", "Bank of Bennington", 
+            "Bank of Canton", "Bank of Colorado", "Bank of Commerce", "Bank of England", "Bank of Marin", 
+            "Bank of Missouri", "Bank of Nevada", "Bank of Oklahoma", "Bank of San Francisco", 
+            "Bank of Stockton", "Bank of Tennessee", "Bank of Texas", "Bank of The West", "BankUnited", 
+            "Bar Harbor Bank & Trust", "BayFirst National Bank", "Beal Bank", "Benchmark Bank", 
+            "Berkshire Bank", "Bessemer Trust", "Blue Ridge Bank", "BMO Bank", "BMO Harris Bank", 
+            "Boston Private Bank", "Bridgewater Bank", "Brookline Bank", "Brown Brothers Harriman", 
+            "California Bank & Trust", "Camden National Bank", "Capital City Bank", "Capitol Federal Savings Bank", 
+            "Central Bank of Kansas City", "Central Bank of St. Louis", "Centier Bank", "Century Bank", 
+            "Charles Schwab Bank", "Charter One Bank", "Chase Bank", "Chemung Canal Trust Company", 
+            "Chinatrust Bank", "Choice Financial Group", "CIBC Bank USA", "City National Bank", 
+            "City National Bank of Florida", "Coastal Community Bank", "Columbia State Bank", 
+            "Commercial Bank", "Community Bank", "Community Trust Bank", "ConnectOne Bank", 
+            "CorTrust Bank", "County Bank", "CrossFirst Bank", "Crown Bank", "CenTrust Bank", 
+            "CnB Bank", "Coastal States Bank", "Code Credit Union", "Coinbase Financial", 
+            "Colony Bank", "Colorado Business Bank", "Colorado Federal Savings Bank", "Columbia Community Bank", 
+            "Compeer Financial", "Concord Bank", "Conejo Valley Bank", "Congress Bank", 
+            "Connecticut Community Bank", "Consolidated Bank", "Consumer National Bank", "Continent Bank", 
+            "Coram Capital Bank", "Cornerstone Bank", "Coronado First Bank", "Covenant Bank", 
+            "Cowlitz Bank", "Crestmark Bank", "Cross County Bank", "Crystal Lake Bank", "Curators Bank", 
+            "Custom Credit Bank", "Dakota Community Bank", "Dallas Capital Bank", "Danversbank", 
+            "Dartmouth Bank", "DataBank", "Dauphin Deposit Bank", "Dayton Bank", "DeKalb Bank", 
+            "Delaware Bank", "Delta National Bank", "Denver National Bank", "Deposit Guaranty Bank", 
+            "Des Moines Bank", "Detroit River Bank", "Diamond Bank", "Digital Federal Credit Union", 
+            "Dime Community Bank", "Discovery Bank", "Dominion Bank", "Downey Savings", "Dryden Bank", 
+            "Dundee Bank", "DuPage National Bank", "Durham Bank", "Eagle Bank", "Eastampa Bank", 
+            "Eastern Bank", "Easy Money Bank", "Eaton Bank", "Econo Bank", "Economy Bank", 
+            "Edge Bank", "Edison Bank", "El Paso Bank", "Eldorado Bank", "Elite Bank", 
+            "Empire Bank", "Encore Bank", "Enterprise Bank", "Equitable Bank", "Era Bank", 
+            "Essex Bank", "Evergreen Bank", "Excel Bank", "Exchange Bank", "Executive Bank", 
+            "Fairfield Bank", "Fairview Bank", "Fall River Bank", "Farmers Bank", "Fidelity Bank", 
+            "HSBC", "Barclays", "Lloyds Banking Group", "NatWest Group", "Standard Chartered", 
+            "Santander UK", "TSB Bank", "Nationwide Building Society", "Metro Bank", "Monzo", 
+            "Starling Bank", "Revolut (UK-founded)", "Virgin Money UK", "Co-operative Bank", "Investec", 
+            "Close Brothers", "Deutsche Bank", "Commerzbank", "DZ Bank", "KfW", 
+            "Landesbank Baden-Württemberg (LBBW)", "Bayerische Landesbank (BayernLB)", "Norddeutsche Landesbank (NORD/LB)", 
+            "Helaba (Landesbank Hessen-Thüringen)", "Deutsche Pfandbriefbank", "HypoVereinsbank (UniCredit Bank AG)", 
+            "ING-DiBa (ING Germany)", "N26", "Sparkasse (savings bank network, representative)", 
+            "Volksbank (cooperative bank network, representative)", "Aareal Bank", "Berlin Hyp", 
+            "BNP Paribas", "Société Générale", "Crédit Agricole", "BPCE (Banque Populaire – Caisse d'Épargne)", 
+            "Crédit Mutuel", "La Banque Postale", "Natixis", "HSBC Continental Europe", "Crédit du Nord", 
+            "Boursorama Banque", "CIC (Crédit Industriel et Commercial)", "LCL (Le Crédit Lyonnais)", "Banque Palatine", 
+            "Intesa Sanpaolo", "UniCredit", "Banco BPM", "BPER Banca", "Mediobanca", "Monte dei Paschi di Siena", 
+            "Credito Emiliano (Credem)", "Banca Popolare di Sondrio", "Banca Sella", "Cassa Depositi e Prestiti", 
+            "Intesa Sanpaolo Vita (banking group affiliate)", "Banca Generali", "Illimity Bank", "Banco Santander", 
+            "BBVA", "CaixaBank", "Banco Sabadell", "Bankinter", "Unicaja Banco", "Ibercaja", "Kutxabank", 
+            "Abanca", "Cajamar", "EVO Banco", "ING Group", "Rabobank", "ABN AMRO", "de Volksbank (SNS Bank)", 
+            "Bunq", "Triodos Bank", "NIBC Bank", "Van Lanschot Kempen", "UBS", "Julius Baer", "Pictet Group", 
+            "Lombard Odier", "Banque Cantonale Vaudoise", "Zürcher Kantonalbank", "Raiffeisen Switzerland", 
+            "PostFinance", "EFG International", "Vontobel", "Basler Kantonalbank", "Nordea (dual HQ Nordic)", 
+            "Svenska Handelsbanken", "Swedbank", "SEB (Skandinaviska Enskilda Banken)", "Länsförsäkringar Bank", 
+            "Klarna Bank", "DNB Bank", "Sparebank 1", "Sbanken", "Nordea Bank Norge", "SpareBank 1 SR-Bank", 
+            "Danske Bank Norway", "Danske Bank", "Jyske Bank", "Nykredit", "Sydbank", "Spar Nord Bank", 
+            "Saxo Bank", "Nordea Bank Finland", "OP Financial Group", "Danske Bank Finland", "Aktia Bank", 
+            "Ålandsbanken", "KBC Bank", "BNP Paribas Fortis", "Belfius Bank", "ING Belgium", "Argenta", 
+            "AXA Bank Belgium", "Crelan", "Erste Group Bank", "Raiffeisen Bank International", "Bank Austria (UniCredit)", 
+            "BAWAG Group", "Volksbank Wien", "Oberbank", "Hypo Vorarlberg", "Sparkasse Oberösterreich", 
+            "PKO Bank Polski", "Bank Pekao", "Santander Bank Polska", "mBank", "ING Bank Śląski", 
+            "BNP Paribas Bank Polska", "Bank Millennium", "Alior Bank", "Caixa Geral de Depósitos", 
+            "Millennium bcp", "Novo Banco", "Banco BPI", "Banco Montepio", "Crédito Agrícola", "Bank of Ireland", 
+            "Allied Irish Banks (AIB)", "Permanent TSB", "Ulster Bank Ireland (legacy)", "KBC Bank Ireland (legacy)", 
+            "EBS (Educational Building Society)", "National Bank of Greece", "Piraeus Bank", "Alpha Bank", 
+            "Eurobank", "Attica Bank", "Česká spořitelna", "Komerční banka", "ČSOB (Československá obchodní banka)", 
+            "Air Bank", "Moneta Money Bank", "OTP Bank", "K&H Bank", "Erste Bank Hungary", "Raiffeisen Bank Hungary", 
+            "Banca Transilvania", "BCR (Banca Comercială Română)", "BRD – Groupe Société Générale", "CEC Bank", 
+            "ING Bank Romania", "Raiffeisen Bank Romania", "UniCredit Bulbank", "DSK Bank", "United Bulgarian Bank", 
+            "First Investment Bank", "Zagrebačka banka", "Privredna banka Zagreb", "Erste & Steiermärkische Bank", 
+            "OTP banka Hrvatska", "Nova Ljubljanska Banka (NLB)", "Nova KBM", "SKB Banka", "Slovenská sporiteľňa", 
+            "Tatra banka", "VÚB Banka", "Prima banka", "Banque et Caisse d'Épargne de l'État (Spuerkeess)", 
+            "Banque Internationale à Luxembourg (BIL)", "Banque de Luxembourg", "Quintet Private Bank", 
+            "J.P. Morgan Bank Luxembourg", "Société Générale Luxembourg", "Landsbankinn", "Íslandsbanki", 
+            "Arion Bank", "Swedbank Estonia", "SEB Estonia", "LHV Pank", "Swedbank Latvia", "SEB banka Latvia", 
+            "Citadele banka", "Swedbank Lithuania", "SEB bankas Lithuania", "Šiaulių bankas", "Bank of Valletta", 
+            "HSBC Bank Malta", "APS Bank", "Lombard Bank Malta", "Bank of Cyprus", "Hellenic Bank", 
+            "Alpha Bank Cyprus", "Eurobank Cyprus", "PrivatBank", "Oschadbank", "Ukreximbank", "Raiffeisen Bank Ukraine", 
+            "PUMB (First Ukrainian International Bank)", "Universal Bank", "Sberbank", "VTB Bank", "Gazprombank", 
+            "Alfa-Bank", "Rosselkhozbank", "Tinkoff Bank", "Otkritie Bank", "Ziraat Bankası", "İş Bankası (Türkiye İş Bankası)", 
+            "Garanti BBVA", "Akbank", "Yapı Kredi", "VakıfBank", "Halkbank", "Banca Intesa Beograd", "UniCredit Bank Serbia", 
+            "OTP banka Srbija", "Raiffeisen Banka Serbia", "UniCredit Bank Bosnia", "Raiffeisen Bank Bosnia", 
+            "Sparkasse Bank Bosnia", "Stopanska Banka", "NLB Banka Skopje", "Komercijalna Banka Skopje", 
+            "Raiffeisen Bank Albania", "Banka Kombëtare Tregtare (BKT)", "Intesa Sanpaolo Bank Albania", 
+            "Crnogorska Komercijalna Banka (CKB)", "NLB Banka Podgorica", "Moldova Agroindbank", "Victoriabank", 
+            "Mobiasbancă", "Belarusbank", "Belagroprombank", "Priorbank", "Bank of Georgia", "TBC Bank", "Liberty Bank", 
+            "Ameriabank", "Ardshinbank", "Converse Bank", "International Bank of Azerbaijan", "Kapital Bank", 
+            "PASHA Bank", "LGT Group", "VP Bank", "Liechtensteinische Landesbank (LLB)", "CMB Monaco (Compagnie Monégasque de Banque)", 
+            "Société Générale Private Banking Monaco", "Barclays Monaco", "Banca di San Marino", "Cassa di Risparmio della Repubblica di San Marino", 
+            "Andbank", "Crèdit Andorrà", "MoraBanc", "Vall Banc", "ProCredit Bank Kosovo", "Raiffeisen Bank Kosovo", 
+            "TEB Sh.A. Kosovo", "Institute for the Works of Religion (IOR / \"Vatican Bank\")", "Erste Bank Croatia", 
+            "Intesa Sanpaolo Bank Romania", "UniCredit Leasing", "Nordea Bank Denmark", "Danske Bank Sweden", 
+            "Handelsbanken UK", "Santander Consumer Bank (Nordics)", "ING Direct (broader Europe)", "Deutsche Bank Spain", 
+            "BNP Paribas Personal Finance", "Crédit Agricole Italia", "Société Générale Serbia", "Raiffeisen Bank Poland (legacy)", 
+            "Erste Bank Serbia", "HSBC Trinkaus & Burkhardt (Germany)", "Banco Sabadell UK (TSB legacy link)", 
+            "Nordea Life & Pensions", "KBC Bank Bulgaria (UBB)", "OTP Bank Slovakia", "Raiffeisen Bank Bulgaria", 
+            "Intesa Sanpaolo Bank Slovakia", "Erste Bank Podgorica", "UniCredit Bank Czech Republic and Slovakia", 
+            "Citibank Europe (Ireland-based EU hub)", "Goldman Sachs Bank Europe (Frankfurt)", "Morgan Stanley Europe (Frankfurt)", 
+            "J.P. Morgan SE (Frankfurt)"
+        ].sort();
+
+        function openBankDropdown() {
+            const dropdown = document.getElementById('bank-dropdown-results');
+            if (dropdown) {
+                dropdown.classList.remove('hidden');
+                renderBankOptions(TARGET_INSTITUTIONS);
+            }
+        }
+
+        function filterBankList(query) {
+            const dropdown = document.getElementById('bank-dropdown-results');
+            if (!dropdown) return;
+            dropdown.classList.remove('hidden');
+            
+            const filtered = TARGET_INSTITUTIONS.filter(bank => 
+                bank.toLowerCase().includes(query.toLowerCase())
+            );
+            renderBankOptions(filtered);
+        }
+
+        function renderBankOptions(banks) {
+            const dropdown = document.getElementById('bank-dropdown-results');
+            if (!dropdown) return;
+            dropdown.innerHTML = '';
+            
+            if (banks.length === 0) {
+                dropdown.innerHTML = '<div class="p-3 text-xs text-gray-400 text-center">No banks found</div>';
+                return;
+            }
+            
+            banks.forEach(bank => {
+                const item = document.createElement('div');
+                item.className = 'px-4 py-2.5 text-xs text-gray-700 hover:bg-stone-100 cursor-pointer transition font-medium';
+                item.textContent = bank;
+                item.onclick = () => selectBank(bank);
+                dropdown.appendChild(item);
+            });
+        }
+
+        function selectBank(bankName) {
+            const input = document.getElementById('bank-search-input');
+            const dropdown = document.getElementById('bank-dropdown-results');
+            if (input) input.value = bankName;
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        document.addEventListener('click', function(e) {
+            const container = document.getElementById('bank-search-input');
+            const dropdown = document.getElementById('bank-dropdown-results');
+            if (container && dropdown && !container.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        function openTransactionReceipt(encodedItem) {
+            const item = JSON.parse(decodeURIComponent(encodedItem));
+            document.getElementById('receipt-amount').innerText = (item.type === 'credit' ? '+' : '-') + formatCurrency(item.amount, item.currency);
+            document.getElementById('receipt-name').innerText = item.title;
+            document.getElementById('receipt-currency').innerText = item.currency;
+            document.getElementById('receipt-time').innerText = item.timestamp;
+            document.getElementById('receipt-modal').classList.remove('hidden');
+        }
+
+        function closeTransactionReceipt() {
+            document.getElementById('receipt-modal').classList.add('hidden');
+        }
+
+        const CODES = ['PLN'];
+        const TARGET_PLN_TARGET = 8624229.99;
+        const TXN_COUNT = { PLN: 50 };
+
+        const CURRENCY_META = {
+            PLN: { symbol: 'zł', suffix: true, label: 'Polish Złoty', grad: 'from-red-800 to-red-950', border: 'border-red-700/30', lightBg: 'bg-red-50/60', lightBorder: 'border-red-100', textDark: 'text-red-950', textMed: 'text-red-800/70', badgeBg: 'bg-red-50', badgeText: 'text-red-700', accentBtn: 'bg-red-700' }
+        };
+
+        function targetBalance(code) {
+            return TARGET_PLN_TARGET;
+        }
+
+        const PL_MERCHANTS = ["Warszawski Dom Handlowy", "Krakowska Hurtownia Spożywcza", "Gdański Terminal Portowy", "Wrocławska Manufaktura", "Poznańska Giełda Towarowa"];
+        const PL_SENDERS = ["Jan Kowalski", "Anna Nowak", "Piotr Wiśniewski", "Katarzyna Wójcik", "Tomasz Kamiński"];
+        const AMOUNT_RANGE = { PLN: [3000, 60000] };
+
+        let state = {
+            currencies: {
+                PLN: { balance: 0, history: [], virtualCard: null }
+            }
+        };
+
+        function handleLogin(event) {
+    // Prevent the form from submitting and refreshing the page
+    event.preventDefault();
+
+    const accountInput = document.getElementById('account-id');
+    const passcodeInput = document.getElementById('secure-pass');
+    const errorMsgContainer = document.getElementById('login-error-msg');
+
+    const accountId = accountInput ? accountInput.value.trim() : '';
+    const passcode = passcodeInput ? passcodeInput.value : '';
+
+    if (accountId !== 'heyjonriki@gmail.com' || passcode !== 'bN7*wE3-pR8!hK6%') {
+        // Show the clean inline error message instead of an alert
+        if (errorMsgContainer) {
+            errorMsgContainer.textContent = 'Invalid credentials. Please check your Account ID and Password.';
+            errorMsgContainer.classList.remove('hidden');
+        }
+        return; 
+    }
+
+    // Hide error if credentials are correct
+    if (errorMsgContainer) errorMsgContainer.classList.add('hidden');
+
+    // Proceed to your dashboard or next screen here!
+    console.log('Login successful!');
+    // Example: window.location.href = 'dashboard.html';
+
+
+            const loader = document.getElementById('loading-overlay');
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                
+                document.getElementById('page-login').classList.add('hidden');
+                document.getElementById('page-dashboard').classList.remove('hidden');
+                
+                const mainNav = document.getElementById('main-nav');
+                if (mainNav) {
+                    mainNav.style.display = 'flex';
+                }
+                
+                syncUIVisuals();
+                window.scrollTo(0, 0);
+            }, 1200);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const splash = document.getElementById('splash-screen');
+            loadPersistedState();
+            buildCardPageShells();
+            renderAddMoneyRoute();
+            syncUIVisuals();
+
+            setTimeout(() => {
+                splash.classList.remove('opacity-100');
+                splash.classList.add('opacity-0');
+                setTimeout(() => splash.classList.add('hidden'), 700);
+            }, 2500);
+        });
+
+        function saveStateToStorage() {
+            localStorage.setItem('ather_pay_state', JSON.stringify(state));
+        }
+
+        function generateMockCard(code) {
+            const prefixes = { PLN: "52734910" };
+            const randPan = prefixes[code] + Math.floor(10000000 + Math.random() * 90000000);
+            return {
+                pan: randPan.replace(/(.{4})/g, '$1 ').trim(),
+                cvv: Math.floor(100 + Math.random() * 900).toString(),
+                expiry: "07/31"
+            };
+        }
+
+        function loadPersistedState() {
+            const saved = localStorage.getItem('ather_pay_state');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.currencies && parsed.currencies.PLN) {
+                        state = parsed;
+                        CODES.forEach(code => {
+                            if (!state.currencies[code].virtualCard) {
+                                state.currencies[code].virtualCard = generateMockCard(code);
+                            }
+                        });
+                        return;
+                    }
+                } catch (e) { console.error("State recovery error", e); }
+            }
+            buildAllledgers();
+            saveStateToStorage();
+        }
+
+        function buildledgerForCurrency(code) {
+            const count = TXN_COUNT[code];
+            const target = targetBalance(code);
+            const [minAmt, maxAmt] = AMOUNT_RANGE[code];
+            const merchants = PL_MERCHANTS;
+            const senders = PL_SENDERS;
+
+            const deltas = [];
+            for (let i = 0; i < count; i++) {
+                const isCredit = Math.random() < 0.4;
+                const amount = Math.round((Math.random() * (maxAmt - minAmt) + minAmt) * 100) / 100;
+                deltas.push({ isCredit, amount });
+            }
+
+            const net = deltas.reduce((sum, d) => sum + (d.isCredit ? d.amount : -d.amount), 0);
+            let runningBalance = Math.round((target - net) * 100) / 100; 
+
+            const timestamps = [];
+            let loadTime = Date.now();
+            let t = loadTime - (3 * 3600 * 1000); 
+            for (let i = 0; i < count; i++) {
+                timestamps.unshift(t);
+                t -= Math.floor(Math.random() * 48 * 3600 * 1000) + 3600000; 
+            }
+
+            const history = [];
+            deltas.forEach((d, i) => {
+                const merchant = merchants[Math.floor(Math.random() * merchants.length)];
+                const sender = senders[Math.floor(Math.random() * senders.length)];
+                const title = d.isCredit ? `Wpłata od ${sender}` : merchant;
+
+                runningBalance = Math.round((runningBalance + (d.isCredit ? d.amount : -d.amount)) * 100) / 100;
+                const ts = timestamps[i];
+                const dt = new Date(ts);
+                const timestamp = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' • ' + dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+                history.push({ id: ts + i, ts: ts, currency: code, title: title, timestamp: timestamp, amount: d.amount, type: d.isCredit ? 'credit' : 'debit' });
+            });
+
+            const sutimoTs = loadTime - (2 * 3600 * 1000);
+            const sutimoDt = new Date(sutimoTs);
+            const sutimoTimestamp = sutimoDt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' • ' + sutimoDt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            
+            history.push({
+                id: sutimoTs + 'sutimo',
+                ts: sutimoTs,
+                currency: 'PLN',
+                title: 'Wpłata od Sutimo Group Trust',
+                timestamp: sutimoTimestamp,
+                amount: 8624229.99,
+                type: 'credit'
+            });
+
+            return { history, finalBalance: target };
+        }
+
+        function buildAllledgers() {
+            CODES.forEach(code => {
+                const { history, finalBalance } = buildledgerForCurrency(code);
+                state.currencies[code] = { balance: finalBalance, history, virtualCard: generateMockCard(code) };
+            });
+        }
+
+        function formatCurrency(num, code) {
+            const meta = CURRENCY_META[code];
+            const formatted = num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return meta.suffix ? `${formatted} ${meta.symbol}` : `${meta.symbol}${formatted}`;
+        }
+
+        function totalEURequivalent() {
+            return state.currencies.PLN.balance;
+        }
+
+        function CardCardHTML(code, idPrefix) {
+            const meta = CURRENCY_META[code];
+            const lc = code.toLowerCase();
+            return `
+                <button onclick="handleAction('currency-${lc}')" class="relative overflow-hidden bg-gradient-to-br ${meta.grad} border ${meta.border} rounded-2xl p-4 text-white shadow-md transition cursor-pointer w-full text-left hover:opacity-95">
+                    <div class="absolute right-[-10px] bottom-[-10px] w-24 h-24 bg-white/5 rounded-full blur-xl"></div>
+                    <div class="flex justify-between items-center relative z-10">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-white/20 backdrop-blur-md text-white rounded-xl flex items-center justify-center font-bold text-sm border border-white/20">
+                                ${meta.symbol}
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-white tracking-tight">${meta.label}</h4>
+                                <p class="text-[10px] text-white/70 uppercase font-semibold">${code} Card</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p id="${idPrefix}-balance-${lc}" class="text-sm font-extrabold text-white">—</p>
+                        </div>
+                    </div>
+                </button>
+            `;
+        }
+
+        function renderCardPageShell(code) {
+            const meta = CURRENCY_META[code];
+            const lc = code.toLowerCase();
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <button onclick="handleAction('cards')" class="text-sm font-medium text-purple-900 hover:underline mb-3 cursor-pointer block">Close</button>
+                        <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Online virtual card</h1>
+                        <p class="text-xs text-gray-600 mt-1">Use this card as your payment method when shopping online.</p>
+                    </div>
+
+                    <div class="relative h-48 bg-gradient-to-br ${meta.grad} rounded-3xl p-5 text-white shadow-xl overflow-hidden border ${meta.border}">
+                        <div class="flex justify-between items-start">
+                            <div class="bg-white text-gray-900 px-3 py-1 rounded-xl font-bold text-sm shadow-sm">
+                                <h2 id="currency-balance-${lc}" class="${meta.textDark} mt-1">—</h2>
+                            </div>
+                            <div class="flex items-center space-x-1 font-cursive text-xl tracking-tighter" style="font-family: 'Lucida Handwriting', cursive;">
+                                <span class="text-white font-bold">Fernbridge Bank</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <p id="v-card-number-display-${lc}" data-card-number="" class="font-mono text-base tracking-widest text-stone-100"></p>
+                        </div>
+
+                        <div class="flex justify-between items-end mt-4">
+                            <div class="flex space-x-6 text-xs">
+                                <div>
+                                    <p class="text-[9px] text-stone-300 uppercase tracking-wider font-semibold">MM / YY</p>
+                                    <p id="v-card-expiry-display-${lc}" class="font-medium font-mono text-stone-100 text-sm mt-0.5"></p>
+                                </div>
+                               <div>
+                                    <p class="text-[9px] text-stone-300 uppercase tracking-wider font-semibold">CVC</p>
+                                    <p id="v-card-cvv-display-${lc}" class="font-medium font-mono text-stone-100 text-sm mt-0.5"></p>
+                                </div>
+                            </div>                   
+                        </div>    
+                        
+                         <div class="flex justify-between mt-1.5 ">
+                            <p class="font-medium font-mono text-stone-100 text-sm mt-1.5">Riki Karamatsu</p>
+                            <span class="font-black italic text-lg tracking-wider text-white">VISA</span>
+                        </div> 
+                    </div>
+
+                    <div class="bg-white/85 backdrop-blur-md rounded-2xl overflow-hidden border border-purple-100 shadow-sm divide-y divide-purple-50">
+                        <button onclick="
+                            const cardNumber = document.getElementById('v-card-number-display-${lc}').getAttribute('data-card-number') || document.getElementById('v-card-number-display-${lc}').innerText;
+                            if(cardNumber) {
+                                navigator.clipboard.writeText(cardNumber);
+                                showToast('Card number copied!');
+                            } else {
+                                showToast('Card number not available yet.');
+                            }
+                        " class="w-full px-4 py-3.5 flex items-center space-x-3 text-left text-sm font-medium text-gray-900 hover:bg-purple-50/50 cursor-pointer transition-colors">
+                            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                            </svg>
+                            <span>Copy card number</span>   
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Recent Activity — ${code}</h2>
+                        <div id="history-container-${lc}" class="bg-white border border-gray-100 rounded-2xl divide-y divide-gray-50 overflow-hidden"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildCardPageShells() {
+            const hubCards = document.getElementById('hub-Card-cards');
+            if (hubCards) hubCards.innerHTML = CODES.map(c => CardCardHTML(c, 'hub')).join('');
+
+            CODES.forEach(code => {
+                const pageEl = document.getElementById(`page-currency-${code.toLowerCase()}`);
+                if (pageEl) pageEl.innerHTML = renderCardPageShell(code);
+            });
+        }
+
+        function syncUIVisuals() {
+            const spendable = document.getElementById('dashboard-spendable-balance');
+            if (spendable) spendable.innerText = formatCurrency(totalEURequivalent(), 'PLN');
+
+            CODES.forEach(code => {
+                const lc = code.toLowerCase();
+                const cur = state.currencies[code];
+
+                const homeEl = document.getElementById(`home-balance-${lc}`);
+                if (homeEl) homeEl.innerText = formatCurrency(cur.balance, code);
+                const hubEl = document.getElementById(`hub-balance-${lc}`);
+                if (hubEl) hubEl.innerText = formatCurrency(cur.balance, code);
+                const pageEl = document.getElementById(`currency-balance-${lc}`);
+                if (pageEl) pageEl.innerText = formatCurrency(cur.balance, code);
+
+                if (cur && cur.virtualCard) {
+                    const cardEl = document.getElementById(`v-card-number-display-${lc}`);
+                    const expiryEl = document.getElementById(`v-card-expiry-display-${lc}`);
+                    const cvvEl = document.getElementById(`v-card-cvv-display-${lc}`);
+                    
+                    if (cardEl) cardEl.innerText = cur.virtualCard.pan;
+                    if (expiryEl) expiryEl.innerText = cur.virtualCard.expiry;
+                    if (cvvEl) cvvEl.innerText = cur.virtualCard.cvv;
+                }
+
+                const container = document.getElementById(`history-container-${lc}`);
+                if (container) {
+                    container.innerHTML = '';
+                    if (cur.history.length === 0) {
+                        container.innerHTML = '<div class="p-4 text-xs text-gray-400 text-center">No transactions on ledger.</div>';
+                    } else {
+                        [...cur.history].sort((a, b) => b.ts - a.ts).forEach(item => {
+                            container.innerHTML += historyRowHTML(item);
+                        });
+                    }
+                }
+            });    
+
+            const allHistory = CODES.flatMap(code => state.currencies[code].history).sort((a, b) => b.ts - a.ts);
+
+            const recentContainer = document.getElementById('recent-activity-container');
+            if (recentContainer) {
+                recentContainer.innerHTML = '';
+                if (allHistory.length === 0) {
+                    recentContainer.innerHTML = '<div class="p-4 text-xs text-gray-400 text-center">No transactions on ledger.</div>';
+                } else {
+                    allHistory.slice(0, 5).forEach(item => recentContainer.innerHTML += historyRowHTML(item));
+                }
+            }
+
+            const fullLog = document.getElementById('full-history-log');
+            if (fullLog) {
+                fullLog.innerHTML = '';
+                if (allHistory.length === 0) {
+                    fullLog.innerHTML = '<div class="p-4 text-sm text-gray-400 text-center">No transactions on ledger.</div>';
+                } else {
+                    allHistory.forEach(item => fullLog.innerHTML += historyRowHTML(item, true));
+                }
+            }
+        }
+
+        function historyRowHTML(item) {
+            const isCred = item.type === 'credit';
+            const sign = isCred ? '+' : '-';
+            const colorClass = isCred ? 'text-emerald-600' : 'text-gray-900';
+            const encodedItem = encodeURIComponent(JSON.stringify(item));
+
+            return `
+                <div onclick="openTransactionReceipt('${encodedItem}')" class="p-3.5 flex items-center justify-between hover:bg-stone-50 transition cursor-pointer">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-9 h-9 rounded-xl ${isCred ? 'bg-emerald-50 text-emerald-600' : 'bg-stone-100 text-stone-600'} flex items-center justify-center font-bold text-sm">
+                            ${isCred ? '↓' : '↑'}
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-gray-800 line-clamp-1">${item.title}</h4>
+                            <p class="text-[10px] text-gray-400 mt-0.5">${item.timestamp}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-extrabold ${colorClass}">${sign}${formatCurrency(item.amount, item.currency)}</span>
+                        <p class="text-[9px] text-stone-400 uppercase tracking-wider mt-0.5">${item.currency}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleAction(targetPageId) {
+            const loader = document.getElementById('loading-overlay');
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                executePageNavigation(targetPageId);
+            }, 900);
+        }
+
+        function executePageNavigation(pageId) {
+            const pages = document.querySelectorAll('.page-view');
+            pages.forEach(page => page.classList.add('hidden'));
+
+            const activePage = document.getElementById(`page-${pageId}`);
+            if (activePage) activePage.classList.remove('hidden');
+
+            if (pageId === 'send-money') updateTransferAvailableBalance();
+
+            if (pageId === 'analytics') renderAnalyticsPage();
+
+    const navGroup = pageId.startsWith('currency-') ? 'cards' : pageId;
+    ['dashboard', 'cards', 'history'].forEach(link => {
+        const element = document.getElementById(`nav-link-${link}`);
+        if (element) {
+            element.className = (link === navGroup) ? "text-[#4A2C2A] font-semibold cursor-pointer" : "hover:text-gray-900 transition cursor-pointer";
+        }
+    });
+
+            window.scrollTo(0, 0);
+        }
+
+        function showServiceModal(messageText) {
+            document.getElementById('modal-message').innerText = messageText;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.firstElementChild.classList.remove('scale-95');
+                modal.firstElementChild.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.firstElementChild.classList.remove('scale-100');
+            modal.firstElementChild.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 150);
+        }
+
+        function updateTransferAvailableBalance() {
+            const code = document.getElementById('input-transfer-currency').value;
+            const bal = state.currencies[code].balance;
+            document.getElementById('transfer-available-balance').innerText = `Available: ${formatCurrency(bal, code)}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const sel = document.getElementById('input-transfer-currency');
+            if (sel) sel.addEventListener('change', updateTransferAvailableBalance);
+        });
+
+        let pendingTransferData = null;
+
+        function triggerTransferSimulation() {
+            const code = document.getElementById('input-transfer-currency').value;
+            const destAcc = document.getElementById('input-transfer-account').value;
+            const targetBank = document.getElementById('bank-search-input').value;
+            const amt = parseFloat(document.getElementById('input-transfer-amount').value);
+
+            if (!amt || amt <= 0) return;
+
+            if (amt > state.currencies[code].balance) {
+                showServiceModal(`Transaction declined. Insufficient ${code} spendable balance inside active ledger context.`);
+                return;
+            }
+
+            pendingTransferData = { code, destAcc, targetBank, amt };
+            const pinInput = document.getElementById('auth-pin-input');
+            if (pinInput) pinInput.value = '';
+            
+            const pinModal = document.getElementById('pin-modal');
+            if (pinModal) pinModal.classList.remove('hidden');
+        }
+
+        function closePinModal() {
+            const pinModal = document.getElementById('pin-modal');
+            if (pinModal) pinModal.classList.add('hidden');
+            pendingTransferData = null;
+        }
+
+        function verifyAndFailTransfer() {
+    const pinInput = document.getElementById('auth-pin-input');
+    const pinErrorMsg = document.getElementById('pin-error-msg'); // Optional: Add a small error text container below your PIN input if you have one
+
+    // Validate 4-digit PIN inline instead of using alert()
+    if (!pinInput || pinInput.value.length !== 4) {
+        if (pinErrorMsg) {
+            pinErrorMsg.textContent = 'Please enter a valid 4-digit PIN.';
+            pinErrorMsg.classList.remove('hidden');
+        } else {
+            // Subtle fallback if no text element exists
+            pinInput.classList.add('border-red-500', 'animate-pulse');
+            setTimeout(() => pinInput.classList.remove('border-red-500', 'animate-pulse'), 2000);
+        }
+        return;
+    }
+
+    // Clear error state if valid length
+    if (pinErrorMsg) pinErrorMsg.classList.add('hidden');
+
+
+    // Clear the PIN input for security
+    pinInput.value = '';
+
+    // Close the PIN entry modal and show the loading overlay
+    closePinModal();
+    const loader = document.getElementById('loading-overlay');
+    if (loader) loader.classList.remove('hidden');
+
+    // Simulate verification delay (2 seconds)
+    setTimeout(() => {
+        if (loader) loader.classList.add('hidden');
+
+        // Display the security failure message modal
+        showServiceModal('Transaction failed. Please contact support immediately to clear transaction.');
+
+        // Clear transfer input fields
+        const accountInput = document.getElementById('input-transfer-account');
+        const bankInput = document.getElementById('bank-search-input');
+        const amountInput = document.getElementById('input-transfer-amount');
+
+        if (accountInput) accountInput.value = '';
+        if (bankInput) bankInput.value = '';
+        if (amountInput) amountInput.value = '';
+
+        // Wait 5 seconds to let the user read the warning modal, then open Tawk.to support chat
+        setTimeout(() => {
+            if (typeof closeModal === 'function') {
+                closeModal();
+            }
+
+            if (typeof Tawk_API !== 'undefined' && Tawk_API.maximize) {
+                Tawk_API.maximize();
+            } else {
+                // Fallback message if Tawk isn't loaded yet
+                showServiceModal('Support chat is connecting, please try again in 10 seconds.');
+            }
+        }, 5000);
+
+    }, 2000);
+}
+
+        function renderAddMoneyRoute() {
+            const sel = document.getElementById('input-addmoney-currency');
+            if (!sel) return;
+            const code = sel.value;
+            const routes = {
+                PLN: { bank: "Fernbridge bank ", account: "PL61 1090 1014 0000 0712 1981 2874" }
+            };
+            const r = routes[code];
+            document.getElementById('addmoney-route-box').innerHTML = `
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase">${code} Transfer Route</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1">${r.bank}</p>
+                    <p class="text-xs font-mono text-gray-500 mt-0.5">Account: ${r.account}</p>
+                </div>
+                <button class="text-xs font-bold text-[#4A2C2A] bg-white border border-gray-200 px-3 py-2 rounded-xl hover:bg-gray-50 cursor-pointer" onclick="showServiceModal('Inbound routing identifier copied to mobile system clipboard context.')">Copy</button>
+            `;
+        }
+    </script>
+
+    <!-- Start of Tawk.to Script -->
+<script type="text/javascript">
+    var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+    Tawk_API.onLoad = function() {
+        // Keeps the default floating bubble hidden so only your buttons trigger it
+        Tawk_API.hideWidget();
+    };
+
+    (function() {
+        var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+        s1.async = true;
+        s1.src = 'https://embed.tawk.to/6a8ca47332c63a3448b62617/default';
+        s1.charset = 'UTF-8';
+        s1.setAttribute('crossorigin', '*');
+        s0.parentNode.insertBefore(s1, s0);
+    })();
+</script>
+<!-- End of Tawk.to Script -->
+
+    <div id="pin-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-90 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-gray-100 text-center space-y-5">
+            <div class="w-14 h-14 bg-[#4A2C2A]/10 text-[#4A2C2A] rounded-full flex items-center justify-center mx-auto">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-extrabold text-gray-900 tracking-tight">Enter Security PIN</h3>
+                <p class="text-xs text-gray-500 leading-relaxed">Enter your 4-digit transaction authorization PIN.</p>
+            </div>
+            <input id="auth-pin-input" type="password" maxlength="4" placeholder="••••" class="w-full text-center text-xl font-bold tracking-widest bg-gray-50 border border-gray-100 rounded-xl py-3 focus:outline-none focus:border-stone-200">
+            <div class="flex gap-2">
+                <button onclick="closePinModal()" class="w-1/2 bg-gray-100 text-gray-700 text-xs font-bold py-3 rounded-xl hover:bg-gray-200 transition cursor-pointer">Cancel</button>
+                <button onclick="verifyAndFailTransfer()" class="w-1/2 bg-[#4A2C2A] text-white text-xs font-bold py-3 rounded-xl hover:bg-opacity-95 transition cursor-pointer">Proceed</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
